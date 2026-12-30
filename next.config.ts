@@ -1,20 +1,13 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone",
+  allowedDevOrigins: ["10.212.28.201", "10.63.166.201", "10.133.50.201", "*.ngrok-free.app", "*.ngrok.io"],
   experimental: {
-    agentFeedback: true,
-  },
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+    turbopackFileSystemCacheForDev: true,
   },
 };
 
 export default nextConfig;
+
+
