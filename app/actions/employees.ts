@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { requirePermission } from "@/lib/rbac";
+import { writeAuditLog } from "@/lib/audit";
 import { sendMail } from "@/lib/mail";
 import { buildWelcomeEmail, generateTemporaryPassword } from "@/lib/auth/credentials";
 
@@ -127,6 +128,7 @@ export async function createEmployeeAction(_: CreateEmployeeState, formData: For
     emailSent = false;
   }
 
+  await writeAuditLog({ action: "EMPLOYEE_CREATED", entityType: "Employee", summary: `Employee created: ${personalEmail}` });
   revalidatePath("/dashboard/employees");
   return {
     ok: true,
@@ -137,3 +139,6 @@ export async function createEmployeeAction(_: CreateEmployeeState, formData: For
       : `Employee created. SMTP is not configured, so share these credentials manually.`,
   };
 }
+
+
+

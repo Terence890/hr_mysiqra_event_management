@@ -74,7 +74,13 @@ export async function generatePayrollRunAction(_: SimpleState, formData: FormDat
     create: { periodMonth: month, periodYear: year, label, status: "DRAFT" },
   });
 
-  let totalGross = 0, totalNet = 0, totalIncentives = 0;
+  const rulesSetting = await db.companySetting.findUnique({ where: { key: "payroll_rules" } });
+  const rules = (rulesSetting?.value as any) || {};
+  const pfPercent = Number(rules.pfPercent ?? 0);
+  const esiPercent = Number(rules.esiPercent ?? 0);
+  const professionalTaxMonthly = Number(rules.professionalTaxMonthly ?? 0);
+
+  let totalGross = 0, totalNet = 0, totalIncentives = 0, totalDeductions = 0;
   for (const emp of employees) {
     const structure = emp.salaryStructures[0];
     const hourlyRate = structure ? Number(structure.hourlyRate) : 0;
@@ -86,17 +92,21 @@ export async function generatePayrollRunAction(_: SimpleState, formData: FormDat
     const incentives = await db.incentive.aggregate({ where: { employeeId: emp.id, status: "APPROVED", incentiveDate: { gte: start, lte: end } }, _sum: { amount: true } });
     const incentiveAmount = Number(incentives._sum.amount || 0);
     const gross = +(attendanceEarning + incentiveAmount).toFixed(2);
-    const net = gross;
-    totalGross += gross; totalNet += net; totalIncentives += incentiveAmount;
+    const pfDeduction = +(gross * pfPercent / 100).toFixed(2);
+    const esiDeduction = +(gross * esiPercent / 100).toFixed(2);
+    const deductions = +(pfDeduction + esiDeduction + professionalTaxMonthly).toFixed(2);
+    const net = +(gross - deductions).toFixed(2);
+    totalGross += gross; totalNet += net; totalIncentives += incentiveAmount; totalDeductions += deductions;
 
     await db.payrollItem.upsert({
       where: { payrollRunId_employeeId: { payrollRunId: run.id, employeeId: emp.id } },
-      update: { presentDays, payableHours, hourlyRate, attendanceEarning, incentiveAmount, grossEarning: gross, totalDeductions: 0, netPay: net, status: "DRAFT" },
-      create: { payrollRunId: run.id, employeeId: emp.id, scheduledWorkDays: structure?.workingDaysPerMonth ?? 26, presentDays, payableHours, hourlyRate, attendanceEarning, incentiveAmount, grossEarning: gross, totalDeductions: 0, netPay: net, status: "DRAFT" },
+      update: { presentDays, payableHours, hourlyRate, attendanceEarning, incentiveAmount, grossEarning: gross, pfDeduction, esiDeduction, professionalTax: professionalTaxMonthly, totalDeductions: deductions, netPay: net, status: "DRAFT" },
+      create: { payrollRunId: run.id, employeeId: emp.id, scheduledWorkDays: structure?.workingDaysPerMonth ?? 26, presentDays, payableHours, hourlyRate, attendanceEarning, incentiveAmount, grossEarning: gross, pfDeduction, esiDeduction, professionalTax: professionalTaxMonthly, totalDeductions: deductions, netPay: net, status: "DRAFT" },
     });
   }
 
-  await db.payrollRun.update({ where: { id: run.id }, data: { totalGross, totalNet, totalIncentives, totalDeductions: 0 } });
+  await db.payrollRun.update({ where: { id: run.id }, data: { totalGross, totalNet, totalIncentives, totalDeductions } });
+  await writeAuditLog({ action: "PAYROLL_GENERATED", entityType: "PayrollRun", entityId: run.id, summary: `Payroll generated for ${label}` });
   revalidatePath("/dashboard/payroll");
   return { ok: true, message: `Payroll generated for ${label}.` };
 }
@@ -121,7 +131,6 @@ export async function updatePayrollRunStatusAction(formData: FormData): Promise<
   if (status !== "DRAFT") {
     await db.payrollItem.updateMany({ where: { payrollRunId: id }, data: { status: status as "APPROVED" | "LOCKED" | "PAID" } });
   }
+  await writeAuditLog({ actorUserId: user.id, action: `PAYROLL_${status}`, entityType: "PayrollRun", entityId: id, summary: `Payroll run ${status.toLowerCase()} by ${user.role}` });
   revalidatePath("/dashboard/payroll");
 }
-
-

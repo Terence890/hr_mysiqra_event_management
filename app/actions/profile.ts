@@ -56,3 +56,18 @@ export async function changePasswordAction(_: PasswordState, formData: FormData)
   return { ok: true, message: "Password updated successfully." };
 }
 
+
+export type BankState = { ok: boolean; message?: string };
+export async function updateBankDetailsAction(_: BankState, formData: FormData): Promise<BankState> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Unauthorized." };
+  const employee = await db.employee.findFirst({ where: { OR: [{ userId: user.id }, { workEmail: user.email }] } });
+  if (!employee) return { ok: false, message: "Employee profile not found." };
+  const bankName = String(formData.get("bankName") || "").trim() || null;
+  const bankAccountName = String(formData.get("bankAccountName") || "").trim() || null;
+  const bankAccountNumber = String(formData.get("bankAccountNumber") || "").trim() || null;
+  const bankIfsc = String(formData.get("bankIfsc") || "").trim() || null;
+  await db.employee.update({ where: { id: employee.id }, data: { bankName, bankAccountName, bankAccountNumber, bankIfsc } });
+  revalidatePath("/dashboard/profile");
+  return { ok: true, message: "Bank details saved." };
+}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser, requirePermission } from "@/lib/rbac";
+import { writeAuditLog } from "@/lib/audit";
 
 const requestSchema = z.object({
   date: z.string().min(1, "Date is required"),
@@ -84,5 +85,7 @@ export async function reviewAttendanceCorrectionAction(formData: FormData): Prom
     }
   });
 
+  await writeAuditLog({ action: `ATTENDANCE_CORRECTION_${decision}`, entityType: "AttendanceCorrection", entityId: id, summary: `Attendance correction ${decision.toLowerCase()}` });
   revalidatePath("/dashboard/attendance");
 }
+

@@ -14,6 +14,16 @@ export async function GET(request: Request) {
   }
 
   const today = startOfDay();
+  const rulesSetting = await db.companySetting.findUnique({ where: { key: "attendance_rules" } });
+  const rules = (rulesSetting?.value as any) || {};
+  const weekendDays: number[] = Array.isArray(rules.weekendDays) ? rules.weekendDays.map(Number) : [0];
+  const isWeekend = weekendDays.includes(today.getDay());
+  const dayEnd = new Date(today); dayEnd.setHours(23,59,59,999); const holiday = await db.holiday.findFirst({ where: { date: { gte: today, lte: dayEnd } } });
+  if (isWeekend || holiday) {
+    const flagged = await db.attendanceSession.updateMany({ where: { checkInAt: { not: null }, checkOutAt: null, attendanceDate: { lt: today }, NOT: { status: "MISSING_CHECKOUT" } }, data: { status: "MISSING_CHECKOUT" } });
+    return NextResponse.json({ ok: true, skipped: true, reason: isWeekend ? "weekend" : "holiday", date: today.toISOString(), closedMissing: flagged.count });
+  }
+
   const employees = await db.employee.findMany({ where: { status: "ACTIVE" }, select: { id: true } });
   let createdAbsent = 0;
 
@@ -34,4 +44,6 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ ok: true, date: today.toISOString(), createdAbsent, closedMissing: flagged.count, checkedEmployees: employees.length });
 }
+
+
 

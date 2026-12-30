@@ -54,7 +54,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   draw("Employee Details", 40, y, 12, bold); y -= 18;
   for (const [k,v] of [["Name", empName], ["Employee Code", item.employee.employeeCode], ["Department", item.employee.department?.name || "-"], ["Designation", item.employee.designation?.name || "-"]]) { draw(`${k}:`, 40, y, 10, bold); draw(String(v), 150, y, 10); y -= 16; }
   y -= 10; draw("Earnings", 40, y, 12, bold, rgb(0.15,0.45,0.2)); y -= 18;
-  for (const [k,v] of [["Present Days", String(Number(item.presentDays))], ["Payable Hours", String(Number(item.payableHours))], ["Hourly Rate", money(item.hourlyRate)], ["Attendance Earning", money(item.attendanceEarning)], ["Incentive Amount", money(item.incentiveAmount)], ["Gross Earning", money(item.grossEarning)]]) { draw(k, 40, y, 10); draw(v, 260, y, 10, bold); y -= 16; }
+  for (const [k,v] of [["Present Days", String(Number(item.presentDays))], ["Payable Hours", String(Number(item.payableHours))], ["Attendance Earning", money(item.attendanceEarning)], ["Incentive Amount", money(item.incentiveAmount)], ["Gross Earning", money(item.grossEarning)]]) { draw(k, 40, y, 10); draw(v, 260, y, 10, bold); y -= 16; }
   y -= 10; draw("Deductions / Net", 40, y, 12, bold, rgb(0.55,0.2,0.15)); y -= 18;
   for (const [k,v] of [["Total Deductions", money(item.totalDeductions)], ["Net Pay", money(item.netPay)]]) { draw(k, 40, y, 10); draw(v, 260, y, 10, bold); y -= 16; }
   y -= 20; page.drawLine({ start: { x: 40, y }, end: { x: width - 40, y }, thickness: 1, color: rgb(0.85,0.8,0.7) }); y -= 20;

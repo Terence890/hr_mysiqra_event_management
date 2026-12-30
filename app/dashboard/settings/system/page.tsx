@@ -1,10 +1,11 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { getCurrentUser, ROLE_LABELS, type AppRole } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { getDiceBearAvatarUrl } from "@/lib/utils";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import type { DashboardUser } from "@/components/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 function initials(name: string) { return name.split(" ").filter(Boolean).map((p) => p[0]).slice(0, 2).join("").toUpperCase(); }
@@ -26,7 +27,7 @@ export default async function SystemSettingsPage() {
         <div>
           <p className="text-[11px] font-semibold tracking-[0.2em] text-gold-dark dark:text-gold-light">SETTINGS</p>
           <h1 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">System Settings</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Deployment/automation setup info.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Deployment/automation setup info. <Link href="/dashboard/settings/attendance" className="text-gold underline underline-offset-4">Attendance</Link> · <Link href="/dashboard/settings/leave" className="text-gold underline underline-offset-4">Leave</Link> · <Link href="/dashboard/settings/rules" className="text-gold underline underline-offset-4">Rules/Holidays</Link> · <Link href="/dashboard/settings/payroll" className="text-gold underline underline-offset-4">Payroll</Link> · <Link href="/dashboard/settings/roles" className="text-gold underline underline-offset-4">Roles</Link></p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -57,3 +58,6 @@ export default async function SystemSettingsPage() {
     </DashboardShell>
   );
 }
+
+
+

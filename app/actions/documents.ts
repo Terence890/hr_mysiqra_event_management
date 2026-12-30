@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/rbac";
-import { uploadToR2, makeR2Key, getSignedR2DownloadUrl, deleteFromR2 } from "@/lib/r2";
+import { uploadToR2, makeR2Key, deleteFromR2 } from "@/lib/r2";
+import { writeAuditLog } from "@/lib/audit";
 
 export type DocState = { ok: boolean; message?: string };
 
@@ -21,7 +22,7 @@ export async function uploadDocumentAction(_: DocState, formData: FormData): Pro
   if (!title) return { ok: false, message: "Title is required." };
   if (file.size > 10 * 1024 * 1024) return { ok: false, message: "Max file size is 10MB." };
 
-  const me = await db.employee.findFirst({ where: { OR: [{ userId: user.id }, { workEmail: user.email }] }, select: { id: true, employeeCode: true } });
+  const me = await db.employee.findFirst({ where: { OR: [{ userId: user.id }, { workEmail: user.email }] }, select: { id: true } });
   const employeeId = canManage ? (employeeIdInput || me?.id || null) : (me?.id || null);
   if (!employeeId && !canManage) return { ok: false, message: "Employee profile not found." };
 
@@ -30,7 +31,7 @@ export async function uploadDocumentAction(_: DocState, formData: FormData): Pro
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const key = makeR2Key(["documents", employeeId || "company", `${Date.now()}-${safeName}`]);
     await uploadToR2({ key, body: bytes, contentType: file.type || "application/octet-stream" });
-    await db.document.create({
+    const doc = await db.document.create({
       data: {
         employeeId: employeeId || null,
         title,
@@ -43,15 +44,12 @@ export async function uploadDocumentAction(_: DocState, formData: FormData): Pro
         isConfidential: formData.get("isConfidential") === "on",
       },
     });
+    await writeAuditLog({ actorUserId: user.id, action: "DOCUMENT_UPLOADED", entityType: "Document", entityId: doc.id, summary: `Document uploaded: ${title}` });
     revalidatePath("/dashboard/documents");
     return { ok: true, message: "Document uploaded." };
   } catch (e: any) {
     return { ok: false, message: e?.message || "Upload failed. Check R2 configuration." };
   }
-}
-
-export async function getDocumentUrlAction(formData: FormData): Promise<void> {
-  // not used as form action returning value; use route instead
 }
 
 export async function deleteDocumentAction(formData: FormData): Promise<void> {
@@ -63,6 +61,6 @@ export async function deleteDocumentAction(formData: FormData): Promise<void> {
   if (!doc) return;
   await db.document.delete({ where: { id } });
   try { await deleteFromR2(doc.fileKey); } catch {}
+  await writeAuditLog({ actorUserId: user.id, action: "DOCUMENT_DELETED", entityType: "Document", entityId: id, summary: `Document deleted: ${doc.title}` });
   revalidatePath("/dashboard/documents");
 }
-

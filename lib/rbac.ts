@@ -40,7 +40,7 @@ export type Permission =
   | "settings:write"
   | "audit:read";
 
-const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
+export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
   FOUNDER: [
     "dashboard:view",
     "employees:read","employees:write","employees:salary",
@@ -165,4 +165,5 @@ export async function requirePermission(permission: Permission) {
   }
   return user;
 }
+
 

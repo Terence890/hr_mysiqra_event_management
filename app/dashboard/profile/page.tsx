@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import type { DashboardUser } from "@/components/dashboard/types";
 import { ProfileCard } from "@/components/dashboard/profile-card";
 import { ChangePasswordForm } from "@/components/dashboard/change-password-form";
+import { BankDetailsForm } from "@/components/dashboard/bank-details-form";
 
 export const dynamic = "force-dynamic";
 
@@ -51,9 +52,12 @@ export default async function ProfilePage() {
           status: employee.status,
           dateOfJoining: employee.dateOfJoining.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
         } : null} />
+        <BankDetailsForm bankName={employee?.bankName} bankAccountName={employee?.bankAccountName} bankAccountNumber={employee?.bankAccountNumber} bankIfsc={employee?.bankIfsc} />
         <ChangePasswordForm />
       </div>
     </DashboardShell>
   );
 }
+
+
 

@@ -77,7 +77,6 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
                 <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">EARNINGS</p>
                 <div className="mt-3 space-y-2 text-sm">
                   <Row label="Payable hours" value={`${Number(item.payableHours)} hrs`} />
-                  <Row label="Hourly rate" value={money(item.hourlyRate)} />
                   <Row label="Attendance earning" value={money(item.attendanceEarning)} />
                   <Row label="Incentives" value={money(item.incentiveAmount)} />
                   <Row label="Gross earning" value={money(item.grossEarning)} bold />
@@ -97,7 +96,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
             <div className="rounded-xl border border-gold/20 bg-gold/[0.06] p-4">
               <p className="text-xs text-muted-foreground">Monthly CTC (structure)</p>
               <p className="mt-1 font-heading text-2xl font-semibold text-foreground">{structure ? money(structure.ctcMonthly) : "—"}</p>
-              <p className="mt-1 text-xs text-muted-foreground">Generated from attendance-based payroll calculation. For official PDF/storage, connect R2 payslip generation.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Generated from attendance-based payroll calculation.</p>
             </div>
           </CardContent>
         </Card>

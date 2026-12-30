@@ -58,11 +58,18 @@ export async function checkInAction(coords: Coords): Promise<ActionResult> {
   const existing = await db.attendanceSession.findUnique({ where: { employeeId_attendanceDate: { employeeId: employee.id, attendanceDate: today } } });
   if (existing?.checkInAt) return { ok: false, message: "You have already checked in today." };
 
+  const rulesSetting = await db.companySetting.findUnique({ where: { key: "attendance_rules" } });
+  const rules = (rulesSetting?.value as any) || {};
+  const start = new Date(today); start.setHours(Number(rules.workStartHour ?? 10), Number(rules.workStartMinute ?? 0), 0, 0);
+  const lateCutoff = new Date(start.getTime() + Number(rules.lateAfterMinutes ?? 15) * 60000);
+  const isLate = now > lateCutoff;
+
   const verified = gpsValid || qr.qrValid;
+  const status = !verified ? "PENDING_REVIEW" : (isLate ? "LATE" : "PRESENT");
   const session = await db.attendanceSession.upsert({
     where: { employeeId_attendanceDate: { employeeId: employee.id, attendanceDate: today } },
-    update: { checkInAt: now, status: verified ? "PRESENT" : "PENDING_REVIEW", officeLocationId: office?.id ?? null },
-    create: { employeeId: employee.id, officeLocationId: office?.id ?? null, attendanceDate: today, checkInAt: now, status: verified ? "PRESENT" : "PENDING_REVIEW" },
+    update: { checkInAt: now, status, isLate, officeLocationId: office?.id ?? null },
+    create: { employeeId: employee.id, officeLocationId: office?.id ?? null, attendanceDate: today, checkInAt: now, status, isLate },
   });
 
   await db.attendanceEvent.create({
@@ -98,8 +105,13 @@ export async function checkOutAction(coords: Coords): Promise<ActionResult> {
   }
 
   const workMinutes = Math.max(0, Math.round((now.getTime() - session.checkInAt.getTime()) / 60000));
+  const rulesSetting = await db.companySetting.findUnique({ where: { key: "attendance_rules" } });
+  const rules = (rulesSetting?.value as any) || {};
+  const halfDayMinutes = Number(rules.halfDayMinutes ?? 240);
+  const isHalfDay = workMinutes < halfDayMinutes;
   const verified = gpsValid || qr.qrValid;
-  await db.attendanceSession.update({ where: { id: session.id }, data: { checkOutAt: now, workMinutes, payableMinutes: workMinutes, isMissingCheckout: false, status: verified ? "PRESENT" : "PENDING_REVIEW" } });
+  const status = !verified ? "PENDING_REVIEW" : (isHalfDay ? "HALF_DAY" : (session.isLate ? "LATE" : "PRESENT"));
+  await db.attendanceSession.update({ where: { id: session.id }, data: { checkOutAt: now, workMinutes, payableMinutes: workMinutes, isMissingCheckout: false, isHalfDay, status } });
   await db.attendanceEvent.create({
     data: { employeeId: employee.id, sessionId: session.id, officeLocationId: office?.id ?? null, type: "CHECK_OUT", occurredAt: now, latitude: coords.latitude, longitude: coords.longitude, accuracyMeters: coords.accuracy, distanceMeters: distance ?? undefined, qrChallenge: coords.qrToken ?? null, qrValid: qr.qrValid, gpsValid, verificationStatus: verified ? "VERIFIED" : "PENDING", failureReason },
   });
@@ -107,5 +119,6 @@ export async function checkOutAction(coords: Coords): Promise<ActionResult> {
   revalidatePath("/dashboard/attendance");
   return { ok: true, message: verified ? "Checked out successfully." : "Checked out, but verification is pending review (GPS/QR)." };
 }
+
 
 
