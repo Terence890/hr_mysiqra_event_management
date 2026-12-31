@@ -1,17 +1,18 @@
-﻿import Link from "next/link";
+﻿import type { Metadata } from "next";
+import Link from "next/link";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+
+export const metadata: Metadata = { title: "Forgot password | MYSIQRA HRMS" };
 
 export default function ForgotPasswordPage() {
   return (
-    <main className="min-h-screen bg-background px-4 py-10">
-      <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="text-center">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-gold-dark dark:text-gold-light">MYSIQRA HRMS</p>
-          <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">Reset password</h1>
-        </div>
-        <ForgotPasswordForm />
-        <p className="text-center text-sm text-muted-foreground"><Link href="/login" className="text-gold underline underline-offset-4">Back to login</Link></p>
-      </div>
-    </main>
+    <AuthShell
+      title="Forgot your password?"
+      subtitle="Enter your work email and we’ll send you a secure reset link."
+      footer={<p className="text-sm text-muted-foreground"><Link href="/login" className="text-gold underline underline-offset-4">Back to sign in</Link></p>}
+    >
+      <ForgotPasswordForm />
+    </AuthShell>
   );
 }
