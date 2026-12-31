@@ -70,7 +70,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
 
         <div className="grid gap-6 xl:grid-cols-2">
-          <AttendanceCheckin checkedInAt={fmtTime(mySession?.checkInAt)} checkedOutAt={fmtTime(mySession?.checkOutAt)} status={mySession?.status ?? null} />
+          <AttendanceCheckin checkedInAt={fmtTime(mySession?.checkInAt)} checkedOutAt={fmtTime(mySession?.checkOutAt)} checkedInAtIso={mySession?.checkInAt?.toISOString() ?? null} checkedOutAtIso={mySession?.checkOutAt?.toISOString() ?? null} status={mySession?.status ?? null} />
           <QrScanCard />
         </div>
 

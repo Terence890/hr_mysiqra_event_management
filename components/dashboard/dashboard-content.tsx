@@ -12,6 +12,13 @@ import type { AttendanceRow, DashboardUser, PendingAction, Stat } from "./types"
 
 type Props = { user: DashboardUser; stats?: Stat[]; attendanceRows?: AttendanceRow[]; pendingActions?: PendingAction[]; overviewDays?: OverviewDay[]; overviewMeta?: { onTime: number; late: number; missingCheckout: number }; payroll?: PayrollPanelData | null; departments?: DeptPresence[] };
 
+function getGreeting() {
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }).format(new Date()));
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export function DashboardContent({ user, stats, attendanceRows, pendingActions, overviewDays, overviewMeta, payroll, departments }: Props) {
   const isAdminView = ["FOUNDER", "ADMIN", "HR_MANAGER"].includes(user.role);
   return (
@@ -19,7 +26,7 @@ export function DashboardContent({ user, stats, attendanceRows, pendingActions, 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/8 px-3 py-1 text-[11px] font-medium tracking-wide text-gold-dark dark:text-gold-light"><span className="size-1.5 rounded-full bg-gold" />{user.roleLabel.toUpperCase()}</div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Good morning, <span className="text-gold">{user.name.split(" ")[0]}</span></h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{getGreeting()}, <span className="text-gold">{user.name.split(" ")[0]}</span></h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{isAdminView ? "Here's what's happening across MYSIQRA today. Attendance, payroll, and people operations at a glance." : "Track your attendance, working hours, leaves, and payroll in one place."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -49,7 +56,8 @@ export function DashboardContent({ user, stats, attendanceRows, pendingActions, 
               <div className="mt-4 grid gap-2">
                 <Link href="/dashboard/attendance" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">Check in / view attendance</Link>
                 <Link href="/dashboard/payroll" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My payroll & payslips</Link>
-                <Link href="/dashboard/documents" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My documents</Link>`n                <Link href="/dashboard/assets" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My assets</Link>
+                <Link href="/dashboard/documents" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My documents</Link>
+                <Link href="/dashboard/assets" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My assets</Link>
                 <Link href="/dashboard/profile" className="rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-sm text-foreground hover:border-gold/30">My profile</Link>
               </div>
             </div>
@@ -64,4 +72,3 @@ export function DashboardContent({ user, stats, attendanceRows, pendingActions, 
     </div>
   );
 }
-

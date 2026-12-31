@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -18,7 +19,9 @@ export default function LoginPage() {
         </p>
       }
     >
-      <LoginForm />
+      <Suspense fallback={<div className="h-64 rounded-xl border border-border/60 bg-background/40" />}>
+        <LoginForm />
+      </Suspense>
     </AuthShell>
   );
 }
