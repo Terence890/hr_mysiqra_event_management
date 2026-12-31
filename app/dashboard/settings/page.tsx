@@ -25,7 +25,7 @@ export default async function SettingsPage() {
   const office = await db.officeLocation.findFirst({ where: { isActive: true }, select: { name: true } });
 
   const smtpOk = !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-  const r2Ok = !!(process.env.R2_ENDPOINT && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET);
+  const r2Ok = !!((process.env.R2_ENDPOINT || process.env.R2_ACCOUNT_ID) && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET_NAME);
   const cronOk = !!process.env.CRON_SECRET;
   const appOk = !!process.env.APP_URL && !!process.env.AUTH_SECRET && !!process.env.DATABASE_URL;
 
@@ -87,3 +87,4 @@ export default async function SettingsPage() {
     </DashboardShell>
   );
 }
+
