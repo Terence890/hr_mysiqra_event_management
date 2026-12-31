@@ -40,9 +40,11 @@ export async function saveOfficeLocationAction(_: OfficeSettingsState, formData:
   return { ok: true, message: "Office location saved." , qrDataUrl: undefined };
 }
 
-export async function generateOfficeQrAction(officeLocationId: string): Promise<OfficeSettingsState> {
+export async function generateOfficeQrAction(officeLocationId: string, mode: "quick" | "desk" = "quick"): Promise<OfficeSettingsState> {
   try { await requirePermission("settings:read"); } catch { return { ok: false, message: "Unauthorized." }; }
-  const token = createAttendanceQrToken(officeLocationId, 120);
-  const qrDataUrl = await QRCode.toDataURL(token, { width: 280, margin: 1 });
-  return { ok: true, qrDataUrl, qrToken: token, message: "QR generated (valid for 2 minutes)." };
+  const ttlSeconds = mode === "desk" ? 60 * 60 * 24 * 365 : 120;
+  const token = createAttendanceQrToken(officeLocationId, ttlSeconds);
+  const qrDataUrl = await QRCode.toDataURL(token, { width: 320, margin: 1 });
+  const label = mode === "desk" ? "Printable desk QR generated (valid for 1 year). Download and keep a physical copy." : "QR generated (valid for 2 minutes).";
+  return { ok: true, qrDataUrl, qrToken: token, message: label };
 }
