@@ -24,7 +24,7 @@ async function isValidSession(token: string) {
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(COOKIE_NAME)?.value;
   const authed = token ? await isValidSession(token) : false;
