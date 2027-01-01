@@ -44,7 +44,8 @@ export async function checkInAction(coords: Coords): Promise<ActionResult> {
   const today = startOfDay(now);
 
   const qr = validateQr(coords.qrToken, office?.id);
-  if (coords.qrToken && !qr.qrValid) return { ok: false, message: qr.reason || "Invalid QR code." };
+  if (!coords.qrToken) return { ok: false, message: "Please scan the office QR code to check in." };
+  if (!qr.qrValid) return { ok: false, message: qr.reason || "Invalid QR code." };
 
   let distance: number | null = null;
   let gpsValid = true;
@@ -93,7 +94,8 @@ export async function checkOutAction(coords: Coords): Promise<ActionResult> {
   if (session.checkOutAt) return { ok: false, message: "You have already checked out today." };
 
   const qr = validateQr(coords.qrToken, office?.id);
-  if (coords.qrToken && !qr.qrValid) return { ok: false, message: qr.reason || "Invalid QR code." };
+  if (!coords.qrToken) return { ok: false, message: "Please scan the office QR code to check out." };
+  if (!qr.qrValid) return { ok: false, message: qr.reason || "Invalid QR code." };
 
   let distance: number | null = null;
   let gpsValid = true;
