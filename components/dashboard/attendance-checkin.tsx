@@ -3,12 +3,11 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Location01Icon, Login01Icon, Logout01Icon, QrCodeIcon } from "@hugeicons/core-free-icons";
+import { Location01Icon, Login01Icon, Logout01Icon } from "@hugeicons/core-free-icons";
 import { checkInAction, checkOutAction } from "@/app/actions/attendance";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 
 type Props = { checkedInAt?: string | null; checkedOutAt?: string | null; checkedInAtIso?: string | null; checkedOutAtIso?: string | null; status?: string | null };
 
@@ -57,7 +56,6 @@ export function AttendanceCheckin({ checkedInAt, checkedOutAt, checkedInAtIso, c
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [qrToken, setQrToken] = useState("");
   const [pending, startTransition] = useTransition();
 
   const run = (kind: "in" | "out") => {
@@ -65,7 +63,7 @@ export function AttendanceCheckin({ checkedInAt, checkedOutAt, checkedInAtIso, c
     startTransition(async () => {
       try {
         const pos = await getPosition();
-        const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy, qrToken: qrToken.trim() || undefined };
+        const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy };
         const result = kind === "in" ? await checkInAction(coords) : await checkOutAction(coords);
         if (result.ok) { setMessage(result.message); router.refresh(); } else setError(result.message);
       } catch (e) {
@@ -80,7 +78,7 @@ export function AttendanceCheckin({ checkedInAt, checkedOutAt, checkedInAtIso, c
         <div className="flex items-start justify-between gap-3">
           <div>
             <CardTitle className="font-heading text-lg font-semibold">My attendance (today)</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">GPS verification + optional office QR token for stronger verification.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Check in/out with GPS location. Use the QR scan card for office QR check-in.</p>
           </div>
           <div className="grid size-9 place-items-center rounded-xl bg-gold/10 text-gold ring-1 ring-gold/20">
             <HugeiconsIcon icon={Location01Icon} size={18} />
@@ -98,11 +96,6 @@ export function AttendanceCheckin({ checkedInAt, checkedOutAt, checkedInAtIso, c
           <span className="text-muted-foreground">Out:</span><span className="font-medium text-foreground">{checkedOutAt || "-"}</span>
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground flex items-center gap-2"><HugeiconsIcon icon={QrCodeIcon} size={15} /> Office QR token (optional)</label>
-          <Input value={qrToken} onChange={(e) => setQrToken(e.target.value)} placeholder="Paste scanned QR token (if provided at office)" className="h-11 rounded-xl bg-background/60" />
-        </div>
-
         {message ? <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">{message}</div> : null}
         {error ? <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</div> : null}
 
@@ -116,7 +109,7 @@ export function AttendanceCheckin({ checkedInAt, checkedOutAt, checkedInAtIso, c
             Check out
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">Allow browser location permission when prompted. GPS is validated on the server; QR token (if used) must be a valid non-expired office token.</p>
+        <p className="text-xs text-muted-foreground">Allow browser location permission when prompted. GPS is validated on the server.</p>
       </CardContent>
     </Card>
   );
