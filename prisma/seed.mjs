@@ -15,7 +15,7 @@ async function main() {
 
   const founder = await prisma.user.upsert({
     where: { email: adminEmail },
-    update: { role: "FOUNDER", status: "ACTIVE" },
+    update: { role: "FOUNDER", status: "ACTIVE", passwordHash },
     create: {
       email: adminEmail,
       passwordHash,
@@ -76,7 +76,7 @@ async function main() {
   const empHash = await bcrypt.hash(empPassword, 12);
   const employeeUser = await prisma.user.upsert({
     where: { email: empEmail },
-    update: { role: "EMPLOYEE", status: "ACTIVE" },
+    update: { role: "EMPLOYEE", status: "ACTIVE", passwordHash: empHash },
     create: { email: empEmail, passwordHash: empHash, role: "EMPLOYEE", status: "ACTIVE" },
   });
   const existingEmp = await prisma.employee.findFirst({ where: { userId: employeeUser.id } });
