@@ -9,7 +9,7 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "founder@mysiqra.com").toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@mysiqra.com").toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeMe@123";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
@@ -99,8 +99,8 @@ async function main() {
   }
 
   console.log("Seed complete.");
-  console.log("Founder login:", adminEmail);
-  console.log("Founder password:", adminPassword);
+  console.log("Admin login:", adminEmail);
+  console.log("Admin password:", adminPassword);
   console.log("Employee login:", empEmail);
   console.log("Employee password:", empPassword);
   console.log("IMPORTANT: Change passwords after first login.");
