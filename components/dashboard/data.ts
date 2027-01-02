@@ -28,7 +28,7 @@ export const navItems: NavItem[] = [
   { label: "Reports", icon: Analytics01Icon, href: "/dashboard/reports", roles: ["FOUNDER","ADMIN","HR_MANAGER"] },
   { label: "Audit Logs", icon: File01Icon, href: "/dashboard/audit-logs", roles: ["FOUNDER","ADMIN","HR_MANAGER"] },
   { label: "My Profile", icon: UserIcon, href: "/dashboard/profile" },
-  { label: "Settings", icon: Settings01Icon, href: "/dashboard/settings/system", roles: ["FOUNDER","ADMIN"] },
+  { label: "Settings", icon: Settings01Icon, href: "/dashboard/settings", roles: ["FOUNDER","ADMIN"] },
 ];
 
 export const stats: Stat[] = [

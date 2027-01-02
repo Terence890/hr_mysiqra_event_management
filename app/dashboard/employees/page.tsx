@@ -23,7 +23,7 @@ export default async function EmployeesPage() {
 
   const employees = await db.employee.findMany({
     orderBy: { createdAt: "desc" },
-    take: 20,
+    take: 50,
     select: {
       id: true, employeeCode: true, firstName: true, lastName: true, personalEmail: true, workEmail: true, phone: true, status: true,
       department: { select: { name: true } },
@@ -33,6 +33,7 @@ export default async function EmployeesPage() {
   });
 
   const canWrite = hasPermission(user.role as AppRole, "employees:write");
+  const canDelete = ["FOUNDER", "ADMIN"].includes(user.role);
 
   return (
     <DashboardShell user={dashboardUser}>
@@ -40,10 +41,10 @@ export default async function EmployeesPage() {
         <div>
           <p className="text-[11px] font-semibold tracking-[0.2em] text-gold-dark dark:text-gold-light">PEOPLE</p>
           <h1 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Employees</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Add employees and send login credentials to their personal email.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Add employees, edit their details, and manage access.</p>
         </div>
         {canWrite ? <AddEmployeeForm /> : null}
-        <EmployeesTable employees={employees} />
+        <EmployeesTable employees={employees} canManage={canWrite} canDelete={canDelete} />
       </div>
     </DashboardShell>
   );
