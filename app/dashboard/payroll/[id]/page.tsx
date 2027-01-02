@@ -42,16 +42,16 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
   return (
     <DashboardShell user={dashboardUser}>
       <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.2em] text-gold-dark dark:text-gold-light">PAYSLIP</p>
             <h1 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{item.payrollRun.label}</h1>
             <p className="mt-1.5 text-sm text-muted-foreground">{empName} · {emp.employeeCode}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge className="rounded-lg border border-border bg-muted text-muted-foreground">{item.payrollRun.status}</Badge>
-            <Button asChild variant="outline" className="rounded-xl"><Link href="/dashboard/payroll">Back</Link></Button>
-            <Button asChild variant="outline" className="rounded-xl"><Link href={`/api/payslips/${item.id}/pdf`} target="_blank">Download PDF</Link></Button>
+            <Button asChild variant="outline" className="h-10 rounded-xl"><Link href="/dashboard/payroll">Back</Link></Button>
+            <Button asChild variant="outline" className="h-10 rounded-xl"><Link href={`/api/payslips/${item.id}/pdf`} target="_blank">Download PDF</Link></Button>
             <PrintButton />
           </div>
         </div>
